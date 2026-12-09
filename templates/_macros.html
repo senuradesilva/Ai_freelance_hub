@@ -1,0 +1,58 @@
+{% macro project_card(project) %}
+<article class="card">
+  <div class="card-head">
+    <h2><a href="{{ url_for('project_detail', project_id=project.ProjectID) }}">{{ project.ProjectTitle }}</a></h2>
+    {{ pill(project.ProjectStatus) }}
+  </div>
+  <p class="muted small">by {{ project.ClientName }} · posted {{ project.CreatedDate.strftime('%d %b %Y') if project.CreatedDate else '' }}</p>
+  <p class="clamp">{{ project.ProjectDescription }}</p>
+  <div class="card-foot">
+    <strong>{{ money(project.MinimumBudget) }} - {{ money(project.MaximumBudget) }}</strong>
+    <span class="muted small">{{ due(project.days_text) }}</span>
+  </div>
+  <a class="btn btn-ghost" href="{{ url_for('project_detail', project_id=project.ProjectID) }}">View Project</a>
+</article>
+{% endmacro %}
+
+{% macro flash_messages() %}
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    <div class="flash-wrap">
+      {% for m in messages %}
+        <div class="flash">{{ m }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+{% endmacro %}
+
+{% macro money(amount) %}
+${{ "%.2f"|format(amount|float) }}
+{% endmacro %}
+
+{% macro pill(status) %}
+{% set s = status|lower %}
+{% if s == 'open' %}
+<span class="pill pill-open">{{ status }}</span>
+{% elif s in ['assigned', 'in progress'] %}
+<span class="pill pill-assigned">{{ status }}</span>
+{% elif s in ['completed', 'accepted', 'paid'] %}
+<span class="pill pill-completed">{{ status }}</span>
+{% elif s == 'pending' %}
+<span class="pill pill-pending">{{ status }}</span>
+{% elif s == 'rejected' %}
+<span class="pill pill-rejected">{{ status }}</span>
+{% else %}
+<span class="pill">{{ status }}</span>
+{% endif %}
+{% endmacro %}
+
+{% macro due(text) %}
+{% if 'Overdue' in text %}
+<span class="pill pill-rejected">{{ text }}</span>
+{% elif 'today' in text %}
+<span class="pill pill-pending">{{ text }}</span>
+{% else %}
+<span class="muted">{{ text }}</span>
+{% endif %}
+{% endmacro %}

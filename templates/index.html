@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import money, project_card %}
+{% block title %}AI Freelance Hub{% endblock %}
+
+{% block content %}
+{% set first = sample_projects[0] if sample_projects else none %}
+<section class="hero">
+  <div>
+    <h1>Hire AI builders for the work that keeps piling up.</h1>
+    <p class="lead">Post a chatbot, model or integration job. Freelancers send bids with a price and a plan, and you pick the one you trust.</p>
+    <div class="hero-actions">
+      <a class="btn" href="{{ url_for('projects_page') }}">Browse projects</a>
+      {% if not session.get('user_id') %}
+        <a class="btn btn-ghost" href="{{ url_for('register') }}">Create an account</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="ticket" aria-label="Example project">
+    {% if first %}
+      <h3>{{ first.ProjectTitle }}</h3>
+      <p class="ticket-client">Posted by {{ first.ClientName }}</p>
+      <p class="ticket-desc">{{ first.ProjectDescription }}</p>
+      <div class="ticket-tear"></div>
+      <div class="ticket-budget">
+        <div><span>Budget</span><br><strong>{{ money(first.MinimumBudget) }}–{{ money(first.MaximumBudget) }}</strong></div>
+        <span>{{ first.days_text }}</span>
+      </div>
+    {% else %}
+      <h3>Your project could be here</h3>
+      <p class="ticket-client">Posted by you</p>
+      <p class="ticket-desc">Describe the job, set a budget and a deadline, and bids start arriving.</p>
+      <div class="ticket-tear"></div>
+      <div class="ticket-budget"><div><span>Budget</span><br><strong>You decide</strong></div></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><h2>How it works</h2></div>
+  <ol class="steps">
+    <li><h3>Post your project</h3><p>Say what you need, your budget range and the deadline.</p></li>
+    <li><h3>Choose a freelancer</h3><p>Compare bids and pick one. The others are told no automatically.</p></li>
+    <li><h3>Pay and review</h3><p>Mark the work complete, record the payment, then leave a review.</p></li>
+  </ol>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Open projects</h2>
+    <a href="{{ url_for('projects_page') }}">See all projects</a>
+  </div>
+  {% if sample_projects %}
+    <div class="grid">
+      {% for p in sample_projects %}{{ project_card(p) }}{% endfor %}
+    </div>
+  {% else %}
+    <div class="empty">
+      <p>No projects have been posted yet.</p>
+      <a class="btn btn-small" href="{{ url_for('post_project') }}">Post the first project</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

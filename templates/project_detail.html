@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% from "_macros.html" import money, pill, due %}
+{% block title %}{{ project.ProjectTitle }} · AI Freelance Hub{% endblock %}
+
+{% block content %}
+<p class="small"><a href="{{ url_for('projects_page') }}">All projects</a></p>
+
+<div class="detail">
+  <div class="detail-main">
+    <section>
+      <h1 style="font-size:clamp(1.8rem,3vw + 1rem,2.6rem)">{{ project.ProjectTitle }}</h1>
+      <p class="muted">Posted by {{ project.ClientName }}</p>
+      <p>{{ project.ProjectDescription }}</p>
+    </section>
+
+    <section>
+      <h2>Requirements</h2>
+      {% if project.requirements %}
+        <ul class="reqs">
+          {% for r in project.requirements %}
+            <li>
+              <div class="req-title">{{ r.RequirementTitle }}
+                <span class="pill">{{ 'Required' if r.IsMandatory else 'Optional' }}</span>
+                <span class="pill">{{ r.Priority }} priority</span>
+              </div>
+              <div class="muted">{{ r.RequirementDescription }}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No specific requirements were listed.</p>
+      {% endif %}
+    </section>
+
+    {% if is_owner or role == 'Freelancer' %}
+    <section>
+      <h2>{{ 'Proposals' if is_owner else 'Your proposal' }}</h2>
+      {% if proposals %}
+        {% for pr in proposals %}
+          <div class="proposal">
+            <div class="proposal-top">
+              <strong>{{ pr.FreelancerName if is_owner else money(pr.ProposedAmount) }}</strong>
+              <span>
+                {% if is_owner %}<strong>{{ money(pr.ProposedAmount) }}</strong>{% endif %}
+                {{ pill(pr.ProposalStatus) }}
+              </span>
+            </div>
+            <p>{{ pr.ProposalDescription }}</p>
+            <p class="small muted">Sent {{ pr.SubmissionDate.strftime('%d %b %Y') }}</p>
+            {% if is_owner and project.ProjectStatus == 'Open' and pr.ProposalStatus == 'Pending' %}
+              <form method="post" action="{{ url_for('select_proposal', proposal_id=pr.ProposalID) }}">
+                <button class="btn btn-small" type="submit">Hire {{ pr.FreelancerName }}</button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      {% elif is_owner %}
+        <div class="empty"><p>No proposals yet. Freelancers will appear here when they bid.</p></div>
+      {% else %}
+        <p class="muted">You haven't bid on this project.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if review %}
+    <section>
+      <h2>Client review</h2>
+      <div class="review-box">
+        <div class="stars" aria-label="{{ review.Rating }} out of 5">{{ '★' * review.Rating }}{{ '☆' * (5 - review.Rating) }}</div>
+        <p style="margin:8px 0 0">{{ review.ReviewComment }}</p>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+
+  <aside class="side" aria-label="Project summary">
+    <dl>
+      <dt>Budget</dt>
+      <dd class="big">{{ money(project.MinimumBudget) }}–{{ money(project.MaximumBudget) }}</dd>
+      <dt>Deadline</dt>
+      <dd>{{ project.Deadline.strftime('%d %b %Y') }} · {{ due(project.days_text) }}</dd>
+      <dt>Status</dt>
+      <dd>{{ pill(project.ProjectStatus) }}</dd>
+      {% if payment %}
+        <dt>Payment</dt>
+        <dd>{{ money(payment.Amount) }} by {{ payment.PaymentMethod }} · {{ pill(payment.PaymentStatus) }}</dd>
+      {% endif %}
+    </dl>
+
+    {% if role == 'Freelancer' and project.ProjectStatus == 'Open' and not proposals %}
+      <hr>
+      <h3>Send a proposal</h3>
+      <form method="post" action="{{ url_for('apply', project_id=project.ProjectID) }}">
+        <div class="field">
+          <label for="price">Your price ($)</label>
+          <input type="number" id="price" name="price" min="1" step="any" required>
+        </div>
+        <div class="field">
+          <label for="message">Why you?</label>
+          <textarea id="message" name="message" required></textarea>
+        </div>
+        <button class="btn btn-block" type="submit">Send proposal</button>
+      </form>
+    {% elif not session.get('user_id') and project.ProjectStatus == 'Open' %}
+      <hr>
+      <p><a href="{{ url_for('login') }}">Log in</a> as a freelancer to send a proposal.</p>
+    {% elif role == 'Client' and not is_owner and project.ProjectStatus == 'Open' %}
+      <hr>
+      <p class="muted">Only freelancers can send proposals.</p>
+    {% endif %}
+
+    {% if assignment and (is_owner or is_assigned_freelancer) %}
+      <hr>
+      <h3>Assignment</h3>
+      <p class="small muted" style="margin-bottom:8px">{{ pill(assignment.AssignmentStatus) }}
+        Due {{ assignment.DueDate.strftime('%d %b %Y') }}</p>
+
+      {% if assignment.AssignmentStatus == 'In Progress' %}
+        <form method="post" action="{{ url_for('complete_assignment', assignment_id=assignment.AssignmentID) }}">
+          <button class="btn btn-block" type="submit">Mark as complete</button>
+        </form>
+      {% endif %}
+
+      {% if is_owner and assignment.AssignmentStatus == 'Completed' and not payment %}
+        <form method="post" action="{{ url_for('pay_assignment', assignment_id=assignment.AssignmentID) }}">
+          <div class="field">
+            <label for="payment_method">Payment method</label>
+            <select id="payment_method" name="payment_method">
+              <option>Card</option>
+              <option>Bank Transfer</option>
+              <option>PayPal</option>
+              <option>Cash</option>
+            </select>
+          </div>
+          <button class="btn btn-block" type="submit">Record payment</button>
+        </form>
+      {% endif %}
+
+      {% if is_owner and payment and not review %}
+        <form method="post" action="{{ url_for('review_assignment', assignment_id=assignment.AssignmentID) }}">
+          <div class="field">
+            <label for="rating">Rating</label>
+            <select id="rating" name="rating">
+              <option value="5">5 – Excellent</option>
+              <option value="4">4 – Good</option>
+              <option value="3">3 – Okay</option>
+              <option value="2">2 – Poor</option>
+              <option value="1">1 – Bad</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="review_comment">Your review</label>
+            <textarea id="review_comment" name="review_comment" required></textarea>
+          </div>
+          <button class="btn btn-block" type="submit">Submit review</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

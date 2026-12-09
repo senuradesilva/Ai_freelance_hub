@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Post a project · AI Freelance Hub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Post a project</h1>
+  <p>Tell freelancers what you need built.</p>
+</div>
+
+<form class="form-card form-wide" method="post" action="{{ url_for('post_project') }}">
+  <div class="field">
+    <label for="title">Project title</label>
+    <input type="text" id="title" name="title" required>
+  </div>
+  <div class="field">
+    <label for="description">What do you need?</label>
+    <textarea id="description" name="description" required></textarea>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="min_budget">Minimum budget ($)</label>
+      <input type="number" id="min_budget" name="min_budget" min="1" step="any" required>
+    </div>
+    <div class="field">
+      <label for="max_budget">Maximum budget ($)</label>
+      <input type="number" id="max_budget" name="max_budget" min="1" step="any" required>
+    </div>
+  </div>
+  <div class="field">
+    <label for="deadline">Deadline</label>
+    <input type="date" id="deadline" name="deadline" required>
+  </div>
+
+  <h3 style="margin-top:28px">Key requirement <span class="muted" style="font-weight:400">(optional)</span></h3>
+  <div class="field">
+    <label for="req_title">Requirement</label>
+    <input type="text" id="req_title" name="req_title">
+  </div>
+  <div class="field">
+    <label for="req_desc">Details</label>
+    <input type="text" id="req_desc" name="req_desc">
+  </div>
+
+  <button class="btn" type="submit">Post project</button>
+</form>
+{% endblock %}

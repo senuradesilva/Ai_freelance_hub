@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Proposals{% endblock %}
+{% block content %}
+<div class="section">
+    <h2>All Proposals</h2>
+    {% if proposals %}
+        {% for p in proposals %}
+        <div class="project-card">
+            <p><b>Project ID:</b> {{ p.project_id }} | <b>Freelancer:</b> {{ p.freelancer }} | <b>Price:</b> ${{ p.price }} | <b>Status:</b> {{ p.status }}</p>
+            <p>{{ p.cover }}</p>
+            <hr>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No proposals yet!</p>
+    {% endif %}
+</div>
+{% endblock %}

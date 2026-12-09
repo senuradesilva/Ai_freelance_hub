@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "_macros.html" import money, pill, due %}
+{% block title %}Dashboard · AI Freelance Hub{% endblock %}
+
+{% block content %}
+{% set active = my_assignments | selectattr('AssignmentStatus', 'equalto', 'In Progress') | list | length %}
+{% set done = my_assignments | selectattr('AssignmentStatus', 'equalto', 'Completed') | list | length %}
+
+<div class="page-head">
+  <h1>Hi, {{ user }}</h1>
+  <p>{{ 'Here is what is happening with your projects.' if role == 'Client' else 'Here is where your bids and jobs stand.' }}</p>
+</div>
+
+<div class="stats">
+  {% if role == 'Client' %}
+    <div class="stat"><strong>{{ my_projects|length }}</strong><span>Projects posted</span></div>
+    <div class="stat"><strong>{{ received_proposals|length }}</strong><span>Proposals received</span></div>
+  {% else %}
+    <div class="stat"><strong>{{ my_proposals|length }}</strong><span>Proposals sent</span></div>
+  {% endif %}
+  <div class="stat"><strong>{{ active }}</strong><span>Jobs in progress</span></div>
+  <div class="stat"><strong>{{ done }}</strong><span>Jobs completed</span></div>
+</div>
+
+{% if role == 'Client' %}
+  <section class="section" style="margin-top:0">
+    <div class="section-head">
+      <h2>Your projects</h2>
+      <a class="btn btn-small" href="{{ url_for('post_project') }}">Post a project</a>
+    </div>
+    {% if my_projects %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Project</th><th>Budget</th><th>Deadline</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for p in my_projects %}
+          <tr>
+            <td><a href="{{ url_for('project_detail', project_id=p.ProjectID) }}">{{ p.ProjectTitle }}</a></td>
+            <td>{{ money(p.MinimumBudget) }}–{{ money(p.MaximumBudget) }}</td>
+            <td>{{ due(p.days_text) }}</td>
+            <td>{{ pill(p.ProjectStatus) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <div class="empty"><p>You haven't posted a project yet.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="section">
+    <div class="section-head"><h2>Proposals received</h2></div>
+    {% if received_proposals %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Project</th><th>Freelancer</th><th>Price</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for pr in received_proposals %}
+          <tr>
+            <td>{{ pr.ProjectTitle }}</td>
+            <td>{{ pr.FreelancerName }}</td>
+            <td>{{ money(pr.ProposedAmount) }}</td>
+            <td>{{ pill(pr.ProposalStatus) }}</td>
+            <td><a href="{{ url_for('project_detail', project_id=pr.ProjectID) }}">{{ 'Review' if pr.ProposalStatus == 'Pending' else 'View' }}</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <div class="empty"><p>No proposals yet. They show up here as freelancers bid.</p></div>
+    {% endif %}
+  </section>
+{% else %}
+  <section class="section" style="margin-top:0">
+    <div class="section-head">
+      <h2>Your proposals</h2>
+      <a class="btn btn-small" href="{{ url_for('projects_page') }}">Find projects</a>
+    </div>
+    {% if my_proposals %}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Project</th><th>Your price</th><th>Sent</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for pr in my_proposals %}
+          <tr>
+            <td><a href="{{ url_for('project_detail', project_id=pr.ProjectID) }}">{{ pr.ProjectTitle }}</a></td>
+            <td>{{ money(pr.ProposedAmount) }}</td>
+            <td>{{ pr.SubmissionDate.strftime('%d %b %Y') }}</td>
+            <td>{{ pill(pr.ProposalStatus) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    {% else %}
+      <div class="empty"><p>You haven't sent a proposal yet.</p></div>
+    {% endif %}
+  </section>
+{% endif %}
+
+<section class="section">
+  <div class="section-head"><h2>Assignments</h2></div>
+  {% if my_assignments %}
+    <div class="table-wrap"><table>
+      <thead><tr><th>Project</th><th>Due</th><th>Status</th><th>Next step</th></tr></thead>
+      <tbody>
+      {% for a in my_assignments %}
+        <tr>
+          <td><a href="{{ url_for('project_detail', project_id=a.ProjectID) }}">{{ a.ProjectTitle }}</a></td>
+          <td>{{ a.DueDate.strftime('%d %b %Y') }}</td>
+          <td>{{ pill(a.AssignmentStatus) }}</td>
+          <td class="small">
+            {% if a.AssignmentStatus == 'In Progress' %}Mark complete when finished
+            {% elif role == 'Client' and not a.has_payment %}Record payment
+            {% elif role == 'Client' and not a.has_review %}Leave a review
+            {% elif not a.has_payment %}Waiting for payment
+            {% else %}Done{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  {% else %}
+    <div class="empty"><p>No assignments yet.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Log in · AI Freelance Hub{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <h1 style="font-size:2rem">Log in</h1>
+  <form method="post" action="{{ url_for('login') }}">
+    <fieldset class="fieldset-plain">
+      <legend class="label" style="font-weight:600;margin-bottom:6px">I am a</legend>
+      <div class="segmented">
+        <input type="radio" id="r-free" name="role" value="Freelancer" checked>
+        <label for="r-free">Freelancer</label>
+        <input type="radio" id="r-client" name="role" value="Client">
+        <label for="r-client">Client</label>
+      </div>
+    </fieldset>
+    <div class="field">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" autocomplete="email" required>
+    </div>
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <button class="btn btn-block" type="submit">Log in</button>
+  </form>
+  <p class="form-note">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</div>
+{% endblock %}

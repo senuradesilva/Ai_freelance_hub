@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Profile · AI Freelance Hub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ user.Name }}</h1>
+  <p>{{ user.Email }} · {{ role }}{% if user.City %} · {{ user.City }}{% endif %}</p>
+</div>
+
+{% if role == 'Freelancer' %}
+<form method="post" action="{{ url_for('profile') }}" class="profile">
+  <div class="form-card" style="max-width:none">
+    <h2>About you</h2>
+    <div class="field">
+      <label for="description">Short bio</label>
+      <textarea id="description" name="description">{{ user.Description }}</textarea>
+    </div>
+    <div class="field">
+      <label for="hourly_rate">Hourly rate ($)</label>
+      <input type="number" id="hourly_rate" name="hourly_rate" min="1" step="any" value="{{ user.HourlyRate if user.HourlyRate else '' }}">
+    </div>
+    <button class="btn" type="submit">Save profile</button>
+  </div>
+
+  <div class="form-card" style="max-width:none">
+    <h2>Your skills</h2>
+    {% if my_skills %}
+      <ul class="skill-list">
+        {% for s in my_skills %}
+          <li><strong>{{ s.SkillName }}</strong>
+            <span class="muted">{{ s.ProficiencyLevel }} · {{ s.YearsExperience }} yr</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">You haven't added any skills yet.</p>
+    {% endif %}
+
+    <h3>Add or update a skill</h3>
+    <div class="field">
+      <label for="skill_id">Skill</label>
+      <select id="skill_id" name="skill_id">
+        <option value="">Choose a skill</option>
+        {% for s in ai_skills %}
+          <option value="{{ s.SkillID }}">{{ s.SkillName }} ({{ s.SkillCategory }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="proficiency">Level</label>
+        <select id="proficiency" name="proficiency">
+          <option>Beginner</option>
+          <option selected>Intermediate</option>
+          <option>Advanced</option>
+          <option>Expert</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="years">Years of experience</label>
+        <input type="number" id="years" name="years" min="0" value="0">
+      </div>
+    </div>
+    <button class="btn btn-ghost" type="submit">Save skill</button>
+  </div>
+</form>
+{% else %}
+<div class="form-card">
+  <dl style="margin:0">
+    <dt class="muted small">Name</dt><dd style="margin:0 0 12px;font-weight:600">{{ user.Name }}</dd>
+    <dt class="muted small">Email</dt><dd style="margin:0 0 12px;font-weight:600">{{ user.Email }}</dd>
+    {% if user.Phone %}<dt class="muted small">Phone</dt><dd style="margin:0;font-weight:600">{{ user.Phone }}</dd>{% endif %}
+  </dl>
+</div>
+{% endif %}
+{% endblock %}

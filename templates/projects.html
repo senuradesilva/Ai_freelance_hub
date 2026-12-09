@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_macros.html" import project_card %}
+{% block title %}Projects · AI Freelance Hub{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Projects</h1>
+  <p>Find an AI job that fits your skills.</p>
+</div>
+
+<form class="search" method="get" action="{{ url_for('projects_page') }}" role="search">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search by title or description" aria-label="Search projects">
+  <button class="btn" type="submit">Search</button>
+</form>
+
+{% if projects %}
+  <div class="grid">
+    {% for p in projects %}{{ project_card(p) }}{% endfor %}
+  </div>
+{% else %}
+  <div class="empty">
+    {% if q %}
+      <p>No projects match “{{ q }}”.</p>
+      <a class="btn btn-ghost btn-small" href="{{ url_for('projects_page') }}">Clear search</a>
+    {% else %}
+      <p>No projects have been posted yet.</p>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}
